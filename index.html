@@ -1,0 +1,2421 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>الأسئلة</title>
+
+  <!-- Bootstrap (RTL) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet"/>
+
+  <style>
+/* =========================================================
+  MODERN, CHILD-FRIENDLY, NO SIDEBAR, NO DESKTOP SCROLL
+========================================================= */
+:root{
+  --bg1: #f6f7fb;
+  --bg2: #eef2ff;
+  --ink: #0f172a;
+  --muted: rgba(15,23,42,.62);
+
+  --card: rgba(255,255,255,.92);
+  --border: rgba(15,23,42,.10);
+
+  --shadow: 0 18px 44px rgba(15,23,42,.10);
+  --shadow2: 0 10px 24px rgba(15,23,42,.08);
+
+  --r-xl: 28px;
+  --r-lg: 20px;
+
+  --fs-0: clamp(13px, .35vw + 12px, 15px);
+  --fs-1: clamp(15px, .45vw + 14px, 18px);
+  --fs-2: clamp(18px, .70vw + 16px, 22px);
+
+  --btnH: 48px;
+  --gap: 12px;
+
+  --appW: min(1100px, calc(100vw - 32px));
+  --appH: clamp(520px, calc(100vh - 32px), 860px);
+}
+
+html, body { height: 100%; }
+body{
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 600px at 15% 20%, rgba(59,130,246,.20), transparent 55%),
+    radial-gradient(900px 520px at 85% 15%, rgba(245,158,11,.18), transparent 60%),
+    radial-gradient(900px 520px at 70% 90%, rgba(16,185,129,.16), transparent 60%),
+    linear-gradient(180deg, var(--bg1), var(--bg2));
+}
+
+/* Desktop: absolutely no page scroll */
+@media (min-width: 900px){
+  body{ overflow: hidden; }
+}
+/* Mobile: allow natural scroll */
+@media (max-width: 899px){
+  body{ overflow: auto; }
+}
+
+.quizApp{
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+.quizContainer{
+  width: var(--appW);
+  height: var(--appH);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+/* Mobile full height layout */
+@media (max-width: 899px){
+  .quizApp{ padding: 0; place-items: stretch; }
+  .quizContainer{
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    border-radius: 0;
+  }
+}
+
+/* =========================================================
+  CLEAN HEADER
+========================================================= */
+.topBar{
+  padding: 12px 16px;
+  display: grid;
+  gap: 10px;
+  background: rgba(255,255,255,.96);
+  border-bottom: 1px solid rgba(15,23,42,.08);
+}
+.qBlock{
+  display:flex;
+  align-items:flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+.qText{
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.qText b{
+  display:block;
+  font-size: var(--fs-2);
+  font-weight: 1000;
+  line-height: 1.25;
+  word-break: break-word;
+}
+.qText small{
+  display:block;
+  font-size: var(--fs-0);
+  color: var(--muted);
+  font-weight: 900;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.qActions{
+  flex: 0 0 auto;
+  display:flex;
+  gap: 10px;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap: wrap;
+  max-width: 360px;
+}
+.btnTop{
+  height: 48px;
+  min-width: 150px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 0;
+  cursor:pointer;
+  font-weight: 1000;
+  font-size: var(--fs-1);
+  box-shadow: 0 12px 22px rgba(15,23,42,.10);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap: 10px;
+  transition: transform .12s ease, opacity .16s ease;
+}
+.btnTop:active{ transform: scale(.99); }
+.btnTop[disabled]{ opacity:.55; cursor:not-allowed; transform:none; }
+.btnTop.primary{
+  color:#fff;
+  background: linear-gradient(135deg, rgba(59,130,246,.98), rgba(139,92,246,.98));
+}
+.btnTop.secondary{
+  color: var(--ink);
+  background: rgba(255,255,255,.98);
+  border: 1px solid rgba(15,23,42,.12);
+}
+.topRowB{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.toolRow{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 720px){
+  .qBlock{ flex-wrap: wrap; }
+  .qActions{ max-width: 100%; width:100%; justify-content: stretch; }
+  .btnTop{ min-width: 100%; }
+  .toolRow > .soundBtn, .toolRow > .miniBtn { width: 100%; justify-content:center; }
+}
+
+/* =========================================================
+  PILLS / HINT
+========================================================= */
+.pillRow{
+  display:flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pill{
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  font-weight: 1000;
+  font-size: var(--fs-0);
+  background: rgba(15,23,42,.04);
+  border: 1px solid rgba(15,23,42,.08);
+  white-space: nowrap;
+}
+@font-face{
+  font-family: "ArabicTracingDots";
+  src: url("fonts/ArabicTracingDots.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+}
+
+.hintLine{
+  display:flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items:center;
+  font-weight: 1000;
+  color: rgba(15,23,42,.78);
+  font-size: var(--fs-0);
+}
+.hintBadge{
+  display:inline-flex;
+  gap: 8px;
+  align-items:center;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(59,130,246,.10);
+  border: 1px solid rgba(59,130,246,.18);
+  white-space: nowrap;
+}
+
+/* =========================================================
+  BUTTONS (tools)
+========================================================= */
+.miniBtn{
+  height: var(--btnH);
+  padding: 0 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(15,23,42,.12);
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 10px 18px rgba(15,23,42,.08);
+  cursor:pointer;
+  font-weight: 1000;
+  font-size: var(--fs-1);
+  display:inline-flex;
+  align-items:center;
+  gap: 8px;
+  transition: transform .12s ease, box-shadow .16s ease, opacity .16s ease;
+}
+.miniBtn:active{ transform: scale(.99); }
+.miniBtn[disabled]{ opacity: .55; cursor: not-allowed; transform: none; }
+
+.soundBtn{
+  height: var(--btnH);
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 0;
+  cursor:pointer;
+  font-weight: 1000;
+  font-size: var(--fs-1);
+  color: #fff;
+  background: linear-gradient(135deg, rgba(16,185,129,.98), rgba(59,130,246,.98));
+  box-shadow: 0 12px 22px rgba(15,23,42,.12);
+  display:inline-flex;
+  align-items:center;
+  gap: 10px;
+}
+.soundBtn[disabled]{ opacity: .55; cursor:not-allowed; }
+
+/* =========================================================
+  MAIN BODY
+========================================================= */
+.stageBody{
+  padding: 14px 16px 18px;
+  min-height: 0;
+  overflow: hidden; /* desktop: no scroll */
+  display: grid;
+  gap: var(--gap);
+  align-content: start;
+}
+@media (max-width: 899px){
+  .stageBody{ overflow: auto; -webkit-overflow-scrolling: touch; }
+}
+
+/* =========================================================
+  IMAGES (BIGGER + RESPONSIVE)
+========================================================= */
+.cardImg, .zoneImg{
+  aspect-ratio: 1 / 1;
+  width: clamp(56px, 6vw, 92px);
+  height: auto;
+  object-fit: contain;
+  display:block;
+  border-radius: 18px;
+  border: 1px solid rgba(15,23,42,.10);
+  background: rgba(255,255,255,.98);
+  padding: 6px;
+  flex: 0 0 auto;
+}
+
+/* =========================================================
+  CHOICES GRID (RESPONSIVE)
+========================================================= */
+.gridChoices{
+  display:grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 992px){
+  .gridChoices{ grid-template-columns: 1fr; }
+}
+.cardBtn{
+  width:100%;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(15,23,42,.12);
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 10px 20px rgba(15,23,42,.08);
+  cursor:pointer;
+  padding: 12px;
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align:right;
+  font-weight: 1000;
+  min-height: 88px;
+  transition: transform .12s ease;
+  overflow: hidden;
+}
+@media (hover:hover){
+  .cardBtn:hover{ transform: translateY(-2px); }
+}
+.cardBtn[data-selected="1"]{
+  border-color: rgba(59,130,246,.55);
+  background: rgba(59,130,246,.08);
+}
+.cardLeft{
+  display:flex;
+  gap: 12px;
+  align-items:center;
+  min-width:0;
+}
+.cardText{
+  min-width:0;
+  font-size: clamp(18px, .7vw + 16px, 24px);
+  line-height: 1.25;
+  font-weight: 1000;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hideText{ display:none !important; }
+
+/* =========================================================
+  TWO COLS LAYOUT
+========================================================= */
+.twoCols{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 992px){
+  .twoCols{ grid-template-columns: 1fr; }
+}
+.col{
+  background: rgba(255,255,255,.96);
+  border: 1px solid rgba(15,23,42,.10);
+  box-shadow: 0 10px 20px rgba(15,23,42,.06);
+  border-radius: var(--r-xl);
+  padding: 12px;
+  min-height: 0;
+  overflow: hidden;
+  display:flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.colTitle{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 1000;
+  font-size: var(--fs-1);
+}
+.colTitle small{
+  color: var(--muted);
+  font-weight: 900;
+  font-size: var(--fs-0);
+}
+.list{
+  min-height: 0;
+  overflow: hidden;
+  display:flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 899px){
+  .list{ overflow:auto; -webkit-overflow-scrolling: touch; max-height: 52vh; }
+}
+
+/* =========================================================
+  DRAG & DROP / ZONES
+========================================================= */
+.dropZone{
+  border: 2px dashed rgba(59,130,246,.35);
+  background: rgba(59,130,246,.06);
+  border-radius: 18px;
+  padding: 10px;
+  min-height: 92px;
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow: hidden;
+}
+.dropZone[data-active="1"]{
+  border-color: rgba(16,185,129,.55);
+  background: rgba(16,185,129,.08);
+}
+.zoneLeft{ display:flex; gap:12px; align-items:center; min-width:0; }
+.zoneLabel{
+  font-weight: 1000;
+  font-size: var(--fs-1);
+  color: rgba(15,23,42,.85);
+  min-width:0;
+  overflow:hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zoneFill{
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: rgba(15,23,42,.06);
+  border: 1px solid rgba(15,23,42,.10);
+  font-weight: 1000;
+  font-size: var(--fs-0);
+  max-width: 46%;
+  overflow:hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dragItem{ user-select:none; }
+.dragItem[draggable="true"]{ cursor: grab; }
+.dragItem.dragging{ opacity: .55; transform: scale(.99); }
+
+/* =========================================================
+  ORDERING
+========================================================= */
+.orderRow{
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.orderIdx{
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  display:grid;
+  place-items:center;
+  font-weight: 1000;
+  background: rgba(15,23,42,.06);
+  border: 1px solid rgba(15,23,42,.10);
+  flex: 0 0 auto;
+}
+.orderTools{ display:flex; gap: 8px; flex: 0 0 auto; }
+.iconBtn{
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
+  border: 1px solid rgba(15,23,42,.12);
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 10px 18px rgba(15,23,42,.08);
+  cursor:pointer;
+  font-weight: 1000;
+}
+.iconBtn[disabled]{ opacity:.55; cursor:not-allowed; }
+
+/* =========================================================
+  TOAST
+========================================================= */
+.toast{
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  width: min(360px, calc(100% - 32px));
+  background: rgba(255,255,255,.96);
+  border: 1px solid rgba(15,23,42,.12);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 12px 12px;
+  display:none;
+  gap: 10px;
+  align-items:center;
+  justify-content: space-between;
+}
+.toast.show{ display:flex; }
+.toast b{ font-weight: 1000; }
+.toast button{
+  border: 0;
+  background: rgba(15,23,42,.06);
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor:pointer;
+  font-weight: 900;
+}
+
+/* =========================================================
+  COLORING UI
+========================================================= */
+.paintWrap{ display:grid; gap: 10px; width: 100%; max-width: 100%; }
+.paintTop{ display:flex; gap: 10px; align-items:center; flex-wrap: wrap; }
+.swatch{
+  width: 36px; height: 36px;
+  border-radius: 14px;
+  border: 2px solid rgba(15,23,42,.15);
+  cursor:pointer;
+  box-shadow: 0 10px 18px rgba(15,23,42,.08);
+}
+.swatch[data-selected="1"]{
+  outline: 4px solid rgba(59,130,246,.55);
+  outline-offset: 2px;
+}
+.paintCanvas{
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  display:block;
+  margin: 0 auto;
+  border-radius: 22px;
+  border: 1px solid rgba(15,23,42,.10);
+  box-shadow: 0 12px 22px rgba(15,23,42,.08);
+  background: rgba(255,255,255,.98);
+  touch-action: none;
+}
+
+/* =========================================================
+  BUILD CONSTRUCT UI
+========================================================= */
+.buildSlots{
+  display:flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(15,23,42,.10);
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 10px 20px rgba(15,23,42,.06);
+}
+.slot{
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  display:grid;
+  place-items:center;
+  font-weight: 1000;
+  font-size: clamp(20px, .8vw + 18px, 28px);
+  background: rgba(59,130,246,.08);
+  border: 1px solid rgba(59,130,246,.22);
+}
+.buildTools{
+  display:flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.buildTiles{
+  display:flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.tileBtn{
+  min-width: 64px;
+  height: 54px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(15,23,42,.12);
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 10px 18px rgba(15,23,42,.08);
+  cursor: pointer;
+  font-weight: 1000;
+  font-size: clamp(18px, .7vw + 16px, 24px);
+  transition: transform .12s ease;
+}
+@media (hover:hover){
+  .tileBtn:hover{ transform: translateY(-2px); }
+}
+.buildFooter{
+  text-align:center;
+  color: rgba(15,23,42,.62);
+  font-weight: 900;
+  margin-top: 4px;
+}
+
+/* =========================================================
+  TRACE WRITE UI
+========================================================= */
+.traceWrap{ display:grid; gap: 10px; width: 100%; max-width: 100%; }
+.traceTop{ display:flex; gap: 10px; align-items:center; flex-wrap: wrap; }
+.traceStage{
+  width: 100%;
+  border-radius: 22px;
+  border: 1px solid rgba(15,23,42,.10);
+  box-shadow: 0 12px 22px rgba(15,23,42,.08);
+  background: rgba(255,255,255,.98);
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+}
+.traceCanvas{
+  width: 100%;
+  height: auto;
+  display:block;
+  touch-action: none;
+}
+
+:where(button,[role="button"],.cardBtn):focus-visible{
+  outline: 4px solid rgba(59,130,246,.55);
+  outline-offset: 3px;
+}
+  </style>
+</head>
+
+<body>
+  <main class="quizApp">
+    <section class="quizContainer" aria-label="منطقة الأسئلة">
+
+      <div class="topBar">
+        <div class="topRowA">
+          <div class="qBlock">
+            <div class="qText">
+              <b id="promptTitle">—</b>
+              <small id="promptSub">—</small>
+            </div>
+
+            <div class="qActions">
+              <button class="btnTop primary" id="validateBtn" type="button">✅ تحقق</button>
+              <button class="btnTop secondary" id="tryAgainBtn" type="button">🔁 حاول مرة أخرى</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="topRowB">
+          <div class="toolRow">
+            <button class="soundBtn" id="promptSoundBtn" type="button" disabled>🔊 اسمع</button>
+            <button class="miniBtn" id="backBtn" type="button">⬅️ رجوع</button>
+            <button class="miniBtn" id="reloadBtn" type="button">🔄 تحديث</button>
+          </div>
+
+          <div class="pillRow">
+            <span class="pill" id="pillLesson">—</span>
+            <span class="pill" id="pillProgress">0/0</span>
+            <span class="pill" id="pillType">—</span>
+          </div>
+        </div>
+
+        <div class="topRowC">
+          <div class="hintLine" id="hintLine">
+            <span class="hintBadge">👆 اختر/حرّك ثم اضغط (تحقق)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stageBody" id="stageBody">جاري التحميل...</div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div>
+      <b id="toastTitle">تنبيه</b><br/>
+      <span id="toastMsg">...</span>
+    </div>
+    <button type="button" id="toastClose">إغلاق</button>
+  </div>
+
+<script>
+/* =========================================================
+  CONFIG + URL PARAMS
+========================================================= */
+const DATA_FILE = "sections-lessens.json";
+
+const params = new URL(location.href).searchParams;
+const levelId   = (params.get("level")   || "preliminary").toLowerCase();
+const sectionId = (params.get("section") || "").toLowerCase();
+const lessonId  = (params.get("lesson")  || "");
+
+/* =========================================================
+  HELPERS
+========================================================= */
+const $ = (s, r=document) => r.querySelector(s);
+
+function esc(s){
+  return String(s ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+function showToast(title,msg){
+  $("#toastTitle").textContent = title;
+  $("#toastMsg").textContent = msg;
+  $("#toast").classList.add("show");
+}
+function hideToast(){ $("#toast").classList.remove("show"); }
+$("#toastClose")?.addEventListener("click", hideToast);
+
+const audio = new Audio();
+function playSound(url){
+  if(!url) return showToast("تنبيه","لا يوجد ملف صوت");
+  audio.pause();
+  audio.src = url;
+  audio.currentTime = 0;
+  audio.play().catch(()=>showToast("تنبيه","تعذر تشغيل الصوت"));
+}
+
+function normText(s){ return String(s||"").replace(/\s+/g," ").trim(); }
+
+function isSmallTouch(){
+  return window.matchMedia("(max-width: 820px)").matches || ("ontouchstart" in window);
+}
+function pickAnyText(obj){
+  return String(obj?.text ?? obj?.letter ?? obj?.label ?? "").trim();
+}
+
+/* =========================================================
+  LETTER SVG
+========================================================= */
+function svgLetterDataUrl(letter, opts = {}){
+  const w = opts.w || 512;
+  const h = opts.h || 512;
+  const bg = opts.bg || "#ffffff";
+  const fg = opts.fg || "#111827";
+  const rx = opts.rx || 72;
+  const fs = opts.fs || 360;
+
+  const safe = String(letter ?? "").trim().slice(0, 3);
+  const svg =
+`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="rgba(59,130,246,0.22)"/>
+      <stop offset="1" stop-color="rgba(245,158,11,0.18)"/>
+    </linearGradient>
+  </defs>
+  <rect width="100%" height="100%" rx="${rx}" ry="${rx}" fill="url(#g)"/>
+  <rect x="18" y="18" width="${w-36}" height="${h-36}" rx="${rx-18}" ry="${rx-18}"
+        fill="${bg}" opacity="0.94"/>
+  <text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle"
+        font-size="${fs}" font-family="Tahoma, Arial, sans-serif"
+        font-weight="900" fill="${fg}">${safe}</text>
+</svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+function isLikelyLetter(s){
+  const t = String(s ?? "").trim();
+  if (!t || t.length > 2) return false;
+  if (/\s/.test(t)) return false;
+  return /\p{L}/u.test(t);
+}
+function getVisualText(obj){
+  return String(obj?.letter ?? obj?.text ?? obj?.label ?? "").trim();
+}
+function shouldHideLabelText(obj){ return isLikelyLetter(getVisualText(obj)); }
+
+function visualSrc(obj){
+  const text = getVisualText(obj);
+  const img  = String(obj?.imageUrl ?? "").trim();
+
+  if (isLikelyLetter(text)) return svgLetterDataUrl(text);
+  if (img) return img;
+  return text ? svgLetterDataUrl(text, { fs: 240 }) : "";
+}
+
+/* =========================================================
+  TOP BAR
+========================================================= */
+function hintForType(type){
+  switch(type){
+    case "multiple_choice": return "👆 اختر الإجابة ثم اضغط (تحقق)";
+    case "listen_choose": return "🎧 اضغط (اسمع) ثم اختر ثم (تحقق)";
+    case "match": return "🧩 اختر من اليسار ثم اختر من اليمين ثم (تحقق)";
+    case "drag_drop": return isSmallTouch() ? "👆 اختر الكلمة ثم اضغط الهدف" : "🧲 اسحب وضع الكلمة على الهدف";
+    case "ordering": return isSmallTouch() ? "🔢 استخدم ⬆️⬇️ للترتيب ثم (تحقق)" : "🔢 اسحب لترتيب العناصر ثم (تحقق)";
+    case "classification": return isSmallTouch() ? "📦 اختر عنصرًا ثم اضغط الفئة" : "📦 اسحب كل عنصر للفئة ثم (تحقق)";
+    case "coloring": return "🎨 لوّن داخل الشكل ثم اضغط (تحقق)";
+    case "build_construct": return "🧩 اضغط القطع لتكوين الكلمة ثم (تحقق)";
+    case "trace_write": return "✍️ اتبع الخط المنقّط واكتب فوقه بالقلم ثم اضغط (تحقق)";
+    default: return "اختر/حرّك ثم اضغط (تحقق)";
+  }
+}
+
+function setTopBar({promptText, hintText, lessonTitle, progressText, typeText, audioUrl}){
+  $("#promptTitle").textContent = promptText || "سؤال";
+  $("#promptSub").textContent = hintText || "اختر/حرّك ثم اضغط (تحقق)";
+
+  $("#pillLesson").textContent = lessonTitle || "—";
+  $("#pillProgress").textContent = progressText || "—";
+  $("#pillType").textContent = typeText || "—";
+
+  const soundBtn = $("#promptSoundBtn");
+  soundBtn.disabled = !audioUrl;
+  soundBtn.onclick = () => playSound(audioUrl);
+}
+
+/* =========================================================
+  FEEDBACK
+========================================================= */
+let DATA=null, LEVEL=null, SECTION=null, LESSON=null;
+function setFeedback(ok, msg){
+  showToast(ok ? "صحيح ✅" : "جرّب مرة أخرى", msg);
+  const fbAudio = LESSON?.interactive?.feedbackAudio || {};
+  const snd = ok ? fbAudio.correct : fbAudio.wrong;
+  if (snd) playSound(snd);
+}
+
+/* =========================================================
+  STATE
+========================================================= */
+let flow = [];
+let flowIndex = 0;
+let perQuestion = {};
+
+/* =========================================================
+  FINDERS + FLOW
+========================================================= */
+function findLevel(data, id){
+  const levels = Array.isArray(data.levels) ? data.levels : [];
+  return levels.find(l => String(l.levelId||"").toLowerCase() === String(id).toLowerCase()) || null;
+}
+function findSection(level, id){
+  const secs = Array.isArray(level.sections) ? level.sections : [];
+  return secs.find(s => String(s.sectionId||"").toLowerCase() === String(id).toLowerCase()) || null;
+}
+function findLesson(section, id){
+  const lessons = Array.isArray(section.lessons) ? section.lessons : [];
+  return lessons.find(L => String(L.lessonId||"") === String(id)) || null;
+}
+function buildFlow(lesson){
+  const inter = lesson?.interactive || {};
+  const byItem = inter.flowByItem || {};
+  const bank = Array.isArray(inter.questionBank) ? inter.questionBank : [];
+  const bankById = new Map(bank.map(q => [q.id, q]));
+
+  const built = [];
+  for (const [itemId, qIds] of Object.entries(byItem)){
+    for (const qId of (qIds || [])){
+      const qObj = bankById.get(qId);
+      if (!qObj) continue;
+      built.push({ itemId, qId, qObj });
+    }
+  }
+  return built;
+}
+
+/* =========================================================
+  NAV
+========================================================= */
+function resetAndRerender(){ perQuestion = {}; renderCurrent(); }
+
+function goNext(){
+  if (flowIndex < flow.length - 1){
+    flowIndex++;
+    perQuestion = {};
+    renderCurrent();
+    return;
+  }
+
+  setTopBar({
+    promptText: "أحسنت! انتهيت 🎉",
+    hintText: "يمكنك الرجوع أو إعادة التشغيل",
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${flow.length}/${flow.length}`,
+    typeText: "🏁 النهاية",
+    audioUrl: ""
+  });
+
+  $("#stageBody").innerHTML = `
+    <div style="
+      background: rgba(255,255,255,.98);
+      border:1px solid rgba(15,23,42,.10);
+      border-radius: 24px;
+      box-shadow: 0 12px 22px rgba(15,23,42,.08);
+      padding: 18px;
+      display:grid;
+      gap: 10px;
+      text-align:center;
+      align-content:center;
+      height: 100%;
+    ">
+      <div style="font-size: clamp(26px, 1.2vw + 22px, 40px); font-weight:1000;">🏁</div>
+      <div style="font-size: var(--fs-2); font-weight:1000;">تم إنهاء جميع الأسئلة لهذا الدرس.</div>
+      <div style="color: rgba(15,23,42,.65); font-weight:900; line-height:1.7;">
+        يمكنك الرجوع أو إعادة التشغيل من البداية.
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;">
+        <button class="miniBtn" id="backDone" type="button">⬅️ رجوع</button>
+        <button class="btnTop primary" id="restartDone" type="button">🔄 إعادة من البداية</button>
+      </div>
+    </div>
+  `;
+
+  $("#backDone").onclick = () => history.back();
+  $("#restartDone").onclick = () => { flowIndex = 0; perQuestion = {}; renderCurrent(); };
+}
+
+/* =========================================================
+  GLOBAL HTML5 DRAG & DROP (bind once)
+========================================================= */
+let DND_BOUND = false;
+let CURRENT_DRAG_ID = "";
+
+function bindGlobalDnD(){
+  if (DND_BOUND) return;
+  DND_BOUND = true;
+
+  document.addEventListener("dragstart", (e) => {
+    const el = e.target.closest?.("[data-dragid]");
+    if (!el) return;
+    CURRENT_DRAG_ID = el.getAttribute("data-dragid") || "";
+    el.classList.add("dragging");
+    e.dataTransfer?.setData("text/plain", CURRENT_DRAG_ID);
+    e.dataTransfer?.setDragImage?.(el, 20, 20);
+  });
+
+  document.addEventListener("dragend", (e) => {
+    const el = e.target.closest?.("[data-dragid]");
+    if (el) el.classList.remove("dragging");
+    CURRENT_DRAG_ID = "";
+  });
+
+  document.addEventListener("dragover", (e) => {
+    const zone = e.target.closest?.("[data-dropid]");
+    if (!zone) return;
+    e.preventDefault();
+  });
+
+  document.addEventListener("dragenter", (e) => {
+    const zone = e.target.closest?.("[data-dropid]");
+    if (!zone) return;
+    zone.dataset.active = "1";
+  });
+
+  document.addEventListener("dragleave", (e) => {
+    const zone = e.target.closest?.("[data-dropid]");
+    if (!zone) return;
+    if (zone.contains(e.relatedTarget)) return;
+    zone.dataset.active = "0";
+  });
+}
+bindGlobalDnD();
+
+function listToMap(arr, keyA, keyB){
+  const m = {};
+  for (const x of (arr || [])){
+    m[String(x[keyA])] = String(x[keyB]);
+  }
+  return m;
+}
+
+/* =========================================================
+  TRACE WRITE: SVG GUIDES (SINGLE DASHED LINE)
+========================================================= */
+// Single-line dashed SVG for trace_write (path-based)
+function svgTracePathDataUrl({ svgPath, viewBox = "0 0 900 300" } = {}, opts = {}) {
+  const stroke = opts.stroke ?? "#111827";     // pencil-like
+  const strokeWidth = opts.strokeWidth ?? 18;  // thickness
+  const dash = opts.dash ?? 18;                // dash length
+  const gap  = opts.gap ?? 14;                 // gap length
+  const linecap = opts.linecap ?? "round";
+  const linejoin = opts.linejoin ?? "round";
+  const bg = opts.bg ?? "transparent";
+
+  const safePath = String(svgPath || "").trim();
+  const safeVB = String(viewBox || "0 0 900 300").trim();
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="${safeVB}">
+  <rect width="100%" height="100%" fill="${bg}"/>
+  <path d="${safePath}"
+        fill="none"
+        stroke="${stroke}"
+        stroke-width="${strokeWidth}"
+        stroke-linecap="${linecap}"
+        stroke-linejoin="${linejoin}"
+        stroke-dasharray="${dash} ${gap}" />
+</svg>`.trim();
+
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+// Dashed SVG for trace_write (text-based) when svgPath not provided
+function svgTraceTextDataUrl({ text, viewBox = "0 0 900 300", fontFamily, fontWeight } = {}, opts = {}) {
+  const stroke = opts.stroke ?? "#111827";
+  const strokeWidth = opts.strokeWidth ?? 10;
+  const dash = opts.dash ?? 16;
+  const gap  = opts.gap ?? 12;
+  const bg = opts.bg ?? "transparent";
+  const family = fontFamily || "Tahoma, Arial, sans-serif";
+  const weight = fontWeight || "900";
+
+  const safeText = String(text || "").trim().slice(0, 40);
+  const safeVB = String(viewBox || "0 0 900 300").trim();
+
+  // Put text in center; use stroke only (no fill) => single dashed outline look.
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="${safeVB}">
+  <rect width="100%" height="100%" fill="${bg}"/>
+  <text x="50%" y="56%" text-anchor="middle" dominant-baseline="middle"
+        font-family="${family}" font-weight="${weight}"
+        font-size="220"
+        fill="none"
+        stroke="${stroke}"
+        stroke-width="${strokeWidth}"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-dasharray="${dash} ${gap}">
+    ${safeText.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")}
+  </text>
+</svg>`.trim();
+
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+/* =========================================================
+  RENDERERS
+========================================================= */
+function renderMultipleChoice(entry){
+  const q = entry.qObj;
+  const choices = Array.isArray(q.choices) ? q.choices : [];
+  const isListen = q.type === "listen_choose";
+
+  perQuestion.selectedChoiceId ??= null;
+  perQuestion.validated ??= false;
+  perQuestion.lastOk ??= null;
+
+  setTopBar({
+    promptText: q?.prompt?.text || "سؤال",
+    hintText: hintForType(q.type),
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${Math.min(flowIndex+1, flow.length)}/${flow.length}`,
+    typeText: isListen ? "🎧 استمع واختر" : "✅ اختيار",
+    audioUrl: q?.prompt?.audioUrl || ""
+  });
+
+  $("#stageBody").innerHTML = `
+    <div class="gridChoices" id="choiceGrid">
+      ${choices.map((c, idx) => {
+        const hideText = shouldHideLabelText(c) ? "hideText" : "";
+        const choiceKey = String(c.id ?? idx);
+        return `
+          <button class="cardBtn" type="button"
+            data-choice="${esc(choiceKey)}"
+            data-selected="${String(perQuestion.selectedChoiceId) === String(choiceKey) ? "1":"0"}">
+            <div class="cardLeft">
+              <img class="cardImg" src="${esc(visualSrc(c))}" alt=""/>
+              <div class="cardText ${hideText}">${esc(pickAnyText(c))}</div>
+            </div>
+            <span class="pill">⭐</span>
+          </button>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  $("#choiceGrid").querySelectorAll("[data-choice]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (perQuestion.validated && perQuestion.lastOk) return;
+      perQuestion.selectedChoiceId = btn.getAttribute("data-choice");
+      renderMultipleChoice(entry);
+    });
+  });
+
+  $("#tryAgainBtn").onclick = resetAndRerender;
+
+  $("#validateBtn").onclick = () => {
+    perQuestion.validated = true;
+
+    if (!perQuestion.selectedChoiceId){
+      perQuestion.lastOk = false;
+      setFeedback(false, "اختر إجابة أولًا 👆");
+      return;
+    }
+
+    const ok = String(perQuestion.selectedChoiceId) === String(q?.answer?.choiceId);
+    perQuestion.lastOk = ok;
+    setFeedback(ok, ok ? "🎉 ممتاز! إجابة صحيحة" : "💪 ليست صحيحة.. حاول مرة أخرى");
+    if (ok) setTimeout(goNext, 450);
+  };
+}
+
+function renderBuildConstruct(entry){
+  const q = entry.qObj;
+  const tiles = Array.isArray(q.tiles) ? q.tiles : [];
+  const targetText = normText(q?.answer?.text || "");
+
+  perQuestion.builtIds ??= [];
+  perQuestion.validated ??= false;
+  perQuestion.lastOk ??= null;
+
+  const builtText = perQuestion.builtIds
+    .map(id => tiles.find(t => String(t.id) === String(id)))
+    .filter(Boolean)
+    .map(t => pickAnyText(t))
+    .join("");
+
+  setTopBar({
+    promptText: q?.prompt?.text || "كوّن الكلمة",
+    hintText: hintForType("build_construct"),
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${Math.min(flowIndex+1, flow.length)}/${flow.length}`,
+    typeText: "🧩 تكوين",
+    audioUrl: q?.prompt?.audioUrl || ""
+  });
+
+  const slotCount = Math.max(targetText ? targetText.length : 0, perQuestion.builtIds.length, 3);
+  const slots = Array.from({ length: slotCount }).map((_, i) => {
+    const ch = builtText[i] || "";
+    return `<div class="slot">${esc(ch || " ")}</div>`;
+  }).join("");
+
+  $("#stageBody").innerHTML = `
+    <div class="col" style="padding:12px;">
+      <div class="colTitle">
+        🧩 كلمة التكوين
+        <small>${esc(targetText ? "كوّن الكلمة المطلوبة" : "كوّن الإجابة")}</small>
+      </div>
+
+      <div class="buildSlots" aria-label="ناتج التكوين">${slots}</div>
+
+      <div class="buildTools">
+        <button class="miniBtn" id="buildBack" type="button">⬅️ حذف</button>
+        <button class="miniBtn" id="buildClear" type="button">🧽 مسح</button>
+      </div>
+
+      <div class="buildTiles" id="buildTiles">
+        ${tiles.map(t => {
+          const txt = pickAnyText(t) || t.id;
+          return `<button class="tileBtn" type="button" data-tile="${esc(t.id)}">${esc(txt)}</button>`;
+        }).join("")}
+      </div>
+
+      <div class="buildFooter">الناتج: <b>${esc(builtText || "—")}</b></div>
+    </div>
+  `;
+
+  $("#buildTiles").querySelectorAll("[data-tile]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (perQuestion.validated && perQuestion.lastOk) return;
+      perQuestion.builtIds.push(btn.getAttribute("data-tile"));
+      renderBuildConstruct(entry);
+    });
+  });
+
+  $("#buildBack").onclick = () => {
+    if (perQuestion.validated && perQuestion.lastOk) return;
+    perQuestion.builtIds.pop();
+    renderBuildConstruct(entry);
+  };
+
+  $("#buildClear").onclick = () => {
+    if (perQuestion.validated && perQuestion.lastOk) return;
+    perQuestion.builtIds = [];
+    renderBuildConstruct(entry);
+  };
+
+  $("#tryAgainBtn").onclick = resetAndRerender;
+
+  $("#validateBtn").onclick = () => {
+    perQuestion.validated = true;
+    const ok = normText(builtText) === normText(targetText);
+    perQuestion.lastOk = ok;
+    setFeedback(ok, ok ? "🎉 ممتاز! الكلمة صحيحة" : "💪 الكلمة غير صحيحة.. حاول مرة أخرى");
+    if (ok) setTimeout(goNext, 450);
+  };
+}
+
+function renderColoring(entry){
+  /* unchanged from your code (kept) */
+  const q = entry.qObj;
+  const canvasInfo = q.canvas || {};
+  const baseUrl = String(canvasInfo.baseImageUrl || "").trim();
+  const maskUrl = String(canvasInfo.maskImageUrl || "").trim();
+  const hintUrl = String(canvasInfo.targetHintImageUrl || "").trim();
+  const needed = Number(q?.successCriteria?.coveragePercent ?? 0.6);
+
+  perQuestion.color ??= "#ef4444";
+  perQuestion.validated ??= false;
+  perQuestion.lastOk ??= null;
+
+  setTopBar({
+    promptText: q?.prompt?.text || "تلوين",
+    hintText: hintForType("coloring"),
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${Math.min(flowIndex+1, flow.length)}/${flow.length}`,
+    typeText: "🎨 تلوين",
+    audioUrl: q?.prompt?.audioUrl || ""
+  });
+
+  $("#stageBody").innerHTML = `
+    <div class="paintWrap">
+      <div class="paintTop">
+        <span class="pill">المطلوب: ${(needed*100).toFixed(0)}%</span>
+        <span class="pill" id="paintPct">0%</span>
+        <button class="miniBtn" id="paintClear" type="button">🧽 مسح</button>
+        <button class="miniBtn" id="paintHint" type="button" ${hintUrl ? "" : "disabled"}>👀 مثال</button>
+      </div>
+
+      <div class="paintTop">
+        <div class="swatch" data-col="#ef4444" style="background:#ef4444"></div>
+        <div class="swatch" data-col="#3b82f6" style="background:#3b82f6"></div>
+        <div class="swatch" data-col="#22c55e" style="background:#22c55e"></div>
+        <div class="swatch" data-col="#f59e0b" style="background:#f59e0b"></div>
+        <div class="swatch" data-col="#a855f7" style="background:#a855f7"></div>
+        <div class="swatch" data-col="#111827" style="background:#111827"></div>
+      </div>
+
+      <canvas class="paintCanvas" id="paintCanvas" aria-label="لوحة التلوين"></canvas>
+
+      <div style="color:rgba(15,23,42,.62);font-weight:900;line-height:1.7;">
+        ملاحظة: يتم احتساب النجاح حسب مقدار التلوين داخل المنطقة المحددة (القناع).
+      </div>
+    </div>
+  `;
+
+  const cvs = $("#paintCanvas");
+  const ctx = cvs.getContext("2d", { willReadFrequently: true });
+
+  const baseImg = new Image();
+  const maskImg = new Image();
+  const hintImg = new Image();
+  baseImg.crossOrigin = "anonymous";
+  maskImg.crossOrigin = "anonymous";
+  hintImg.crossOrigin = "anonymous";
+
+  const offMask = document.createElement("canvas");
+  const offPaint = document.createElement("canvas");
+  const mctx = offMask.getContext("2d", { willReadFrequently: true });
+  const pctx = offPaint.getContext("2d", { willReadFrequently: true });
+
+  let ready = false;
+  let drawing = false;
+  let last = null;
+
+  function redraw(){
+    if (!ready) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const cssW = cvs.width / dpr;
+    const cssH = cvs.height / dpr;
+
+    ctx.clearRect(0,0,cssW,cssH);
+    ctx.drawImage(baseImg, 0,0,cssW,cssH);
+    ctx.drawImage(offPaint, 0,0, offPaint.width, offPaint.height, 0,0, cssW, cssH);
+  }
+
+  function computeCoverage(){
+    const w = offMask.width, h = offMask.height;
+    const maskData = mctx.getImageData(0,0,w,h).data;
+    const paintData = pctx.getImageData(0,0,w,h).data;
+
+    let inside = 0;
+    let paintedInside = 0;
+    for (let i=0; i<maskData.length; i+=4){
+      const ma = maskData[i+3];
+      if (ma > 10){
+        inside++;
+        const pa = paintData[i+3];
+        if (pa > 10) paintedInside++;
+      }
+    }
+    const pct = inside ? (paintedInside / inside) : 0;
+    $("#paintPct").textContent = `${Math.round(pct*100)}%`;
+    perQuestion.coverage = pct;
+    return pct;
+  }
+
+  function fitCanvasPreservePaint(){
+    const wrap = $("#stageBody");
+    const bodyRect = wrap.getBoundingClientRect();
+
+    const top1 = wrap.querySelector(".paintTop")?.getBoundingClientRect().height || 0;
+    const top2 = wrap.querySelectorAll(".paintTop")[1]?.getBoundingClientRect().height || 0;
+    const noteEl = wrap.querySelector(".paintWrap > div:last-child");
+    const noteH = noteEl ? noteEl.getBoundingClientRect().height : 0;
+    const safety = 36;
+
+    const availW = Math.max(280, Math.floor(bodyRect.width - 8));
+    const availH = Math.max(220, Math.floor(bodyRect.height - (top1 + top2 + noteH + safety)));
+
+    const imgW = baseImg.width;
+    const imgH = baseImg.height;
+    const scale = Math.min(availW / imgW, availH / imgH);
+
+    const cssW = Math.floor(imgW * scale);
+    const cssH = Math.floor(imgH * scale);
+
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+    const oldPaint = document.createElement("canvas");
+    oldPaint.width = offPaint.width || 1;
+    oldPaint.height = offPaint.height || 1;
+    oldPaint.getContext("2d").drawImage(offPaint, 0, 0);
+
+    cvs.width  = Math.max(1, Math.round(cssW * dpr));
+    cvs.height = Math.max(1, Math.round(cssH * dpr));
+    cvs.style.width  = cssW + "px";
+    cvs.style.height = cssH + "px";
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    offMask.width = cvs.width;   offMask.height = cvs.height;
+    offPaint.width = cvs.width;  offPaint.height = cvs.height;
+
+    mctx.setTransform(1,0,0,1,0,0);
+    mctx.clearRect(0,0,offMask.width, offMask.height);
+    mctx.drawImage(maskImg, 0,0, offMask.width, offMask.height);
+
+    pctx.setTransform(1,0,0,1,0,0);
+    pctx.clearRect(0,0,offPaint.width, offPaint.height);
+    if (oldPaint.width > 1 && oldPaint.height > 1){
+      pctx.drawImage(oldPaint, 0,0, oldPaint.width, oldPaint.height, 0,0, offPaint.width, offPaint.height);
+    }
+
+    redraw();
+    computeCoverage();
+  }
+
+  function getPos(evt){
+    const r = cvs.getBoundingClientRect();
+    return { x: (evt.clientX - r.left), y: (evt.clientY - r.top) };
+  }
+
+  function strokeLine(a,b){
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const ax = a.x * dpr, ay = a.y * dpr;
+    const bx = b.x * dpr, by = b.y * dpr;
+
+    const lineW = Math.max(10, Math.round(Math.min(cvs.width, cvs.height) * 0.035));
+
+    pctx.save();
+    pctx.lineCap = "round";
+    pctx.lineJoin = "round";
+    pctx.strokeStyle = perQuestion.color;
+    pctx.lineWidth = lineW;
+    pctx.beginPath();
+    pctx.moveTo(ax, ay);
+    pctx.lineTo(bx, by);
+    pctx.stroke();
+    pctx.restore();
+  }
+
+  function startDraw(e){ if (!ready) return; drawing = true; last = getPos(e); }
+  function moveDraw(e){
+    if (!drawing || !ready) return;
+    const pos = getPos(e);
+    strokeLine(last, pos);
+    last = pos;
+    redraw();
+  }
+  function endDraw(){
+    if (!drawing) return;
+    drawing = false;
+    last = null;
+    computeCoverage();
+  }
+
+  function preventTouchScroll(e){ e.preventDefault(); }
+
+  cvs.addEventListener("pointerdown", (e) => { cvs.setPointerCapture(e.pointerId); startDraw(e); }, { passive:false });
+  cvs.addEventListener("pointermove", (e) => { moveDraw(e); }, { passive:false });
+  cvs.addEventListener("pointerup", endDraw, { passive:true });
+  cvs.addEventListener("pointercancel", endDraw, { passive:true });
+  cvs.addEventListener("touchstart", preventTouchScroll, { passive:false });
+  cvs.addEventListener("touchmove", preventTouchScroll, { passive:false });
+
+  function syncSwatches(){
+    $("#stageBody").querySelectorAll(".swatch").forEach(sw => {
+      sw.dataset.selected = (sw.getAttribute("data-col") === perQuestion.color) ? "1" : "0";
+    });
+  }
+  $("#stageBody").querySelectorAll(".swatch").forEach(sw => {
+    sw.addEventListener("click", () => {
+      perQuestion.color = sw.getAttribute("data-col");
+      syncSwatches();
+    });
+  });
+  syncSwatches();
+
+  $("#paintClear").onclick = () => {
+    if (!ready) return;
+    pctx.clearRect(0,0,offPaint.width, offPaint.height);
+    redraw();
+    $("#paintPct").textContent = "0%";
+    perQuestion.coverage = 0;
+  };
+
+  $("#paintHint").onclick = () => {
+    if (!hintUrl) return;
+    showToast("مثال", "يعرض المثال لثوانٍ قليلة");
+
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const cssW = cvs.width / dpr;
+    const cssH = cvs.height / dpr;
+
+    const temp = document.createElement("canvas");
+    temp.width = cssW; temp.height = cssH;
+    const tctx = temp.getContext("2d");
+    tctx.drawImage(baseImg, 0,0,cssW,cssH);
+    tctx.globalAlpha = 0.85;
+    tctx.drawImage(hintImg, 0,0,cssW,cssH);
+
+    ctx.clearRect(0,0,cssW,cssH);
+    ctx.drawImage(temp, 0,0);
+    setTimeout(() => redraw(), 1200);
+  };
+
+  function loadImages(){
+    if (!baseUrl || !maskUrl){
+      showToast("خطأ","ملفات التلوين غير مكتملة (baseImageUrl / maskImageUrl)");
+      return;
+    }
+
+    let loaded = 0;
+    const done = () => {
+      loaded++;
+      if (loaded < 2) return;
+      ready = true;
+      offPaint.width = 1; offPaint.height = 1;
+      fitCanvasPreservePaint();
+      computeCoverage();
+      if (hintUrl) hintImg.src = hintUrl;
+    };
+
+    baseImg.onload = done;
+    maskImg.onload = done;
+    baseImg.onerror = () => showToast("خطأ","تعذر تحميل صورة التلوين الأساسية");
+    maskImg.onerror = () => showToast("خطأ","تعذر تحميل قناع التلوين");
+
+    baseImg.src = baseUrl;
+    maskImg.src = maskUrl;
+  }
+
+  loadImages();
+
+  let rt = null;
+  const onResize = () => {
+    if (!ready) return;
+    clearTimeout(rt);
+    rt = setTimeout(() => fitCanvasPreservePaint(), 120);
+  };
+  window.addEventListener("resize", onResize, { passive:true });
+
+  $("#tryAgainBtn").onclick = () => {
+    window.removeEventListener("resize", onResize);
+    resetAndRerender();
+  };
+
+  $("#validateBtn").onclick = () => {
+    perQuestion.validated = true;
+    const pct = Number(perQuestion.coverage ?? 0);
+    const ok = pct >= needed;
+    perQuestion.lastOk = ok;
+
+    setFeedback(ok, ok ? "🎉 ممتاز! تلوين كافٍ داخل الشكل" : "💪 لوّن أكثر داخل الشكل");
+
+    if (ok){
+      window.removeEventListener("resize", onResize);
+      setTimeout(goNext, 450);
+    }
+  };
+}
+
+/* =========================================================
+  TRACE WRITE RENDERER (UPDATED)
+========================================================= */
+function renderTraceWrite(entry){
+  const q = entry.qObj;
+  const t = q.target || {};
+  const targetText = String(t.text || "").trim();
+  const minInk = Number(q?.successCriteria?.minInkPercent ?? 0.01);
+
+  perQuestion.validated ??= false;
+  perQuestion.lastOk ??= null;
+
+  setTopBar({
+    promptText: q?.prompt?.text || (targetText ? `اكتب: ${targetText}` : "تتبع الكتابة"),
+    hintText: hintForType("trace_write"),
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${Math.min(flowIndex+1, flow.length)}/${flow.length}`,
+    typeText: "✍️ كتابة",
+    audioUrl: q?.prompt?.audioUrl || ""
+  });
+
+  $("#stageBody").innerHTML = `
+    <div class="traceWrap">
+      <div class="traceTop">
+        <span class="pill">القلم فقط ✏️</span>
+        <span class="pill">النجاح: ${(minInk*100).toFixed(1)}%</span>
+        <span class="pill" id="inkPct">0%</span>
+        <button class="miniBtn" id="traceClear" type="button">🧽 مسح</button>
+      </div>
+
+      <div class="traceStage" id="traceStage">
+        <canvas class="traceCanvas" id="traceCanvas" aria-label="لوحة التتبع"></canvas>
+      </div>
+
+      <div style="color:rgba(15,23,42,.62);font-weight:900;line-height:1.7;">
+        اكتب فوق الخط المنقّط بالقلم. لا توجد ألوان.
+      </div>
+    </div>
+  `;
+
+  const stage = $("#traceStage");
+  const cvs = $("#traceCanvas");
+  const ctx = cvs.getContext("2d", { willReadFrequently: true });
+
+  // Build dashed guide SVG (prefer svgPath, else text)
+  const guideUrl = (t.svgPath && String(t.svgPath).trim())
+    ? svgTracePathDataUrl(
+        { svgPath: t.svgPath, viewBox: t.viewBox || "0 0 900 300" },
+        { stroke: "#111827", strokeWidth: 18, dash: 18, gap: 14, bg: "transparent" }
+      )
+    : svgTraceTextDataUrl(
+        { text: targetText, viewBox: t.viewBox || "0 0 900 300", fontFamily: t.fontFamily, fontWeight: t.fontWeight },
+        { stroke: "#111827", strokeWidth: 10, dash: 16, gap: 12, bg: "transparent" }
+      );
+
+  const guideImg = new Image();
+  guideImg.src = guideUrl;
+
+  const offPaint = document.createElement("canvas");
+  const pctx = offPaint.getContext("2d", { willReadFrequently: true });
+
+  let ready = false;
+  let drawing = false;
+  let last = null;
+
+  function setCanvasSize(){
+    const r = stage.getBoundingClientRect();
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+    const cssW = Math.max(320, Math.floor(r.width));
+    // Keep a nice height on desktop, allow more on mobile
+    const cssH = Math.max(260, Math.floor(Math.min(r.height || 520, isSmallTouch() ? 520 : 460)));
+
+    cvs.width = Math.round(cssW * dpr);
+    cvs.height = Math.round(cssH * dpr);
+    cvs.style.width = cssW + "px";
+    cvs.style.height = cssH + "px";
+
+    offPaint.width = cvs.width;
+    offPaint.height = cvs.height;
+
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ready = true;
+    redraw();
+    computeInk();
+  }
+
+  function redraw(){
+    if (!ready) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const cssW = cvs.width / dpr;
+    const cssH = cvs.height / dpr;
+
+    ctx.clearRect(0,0,cssW,cssH);
+    // guide
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(guideImg, 0,0, cssW, cssH);
+    ctx.globalAlpha = 1;
+
+    // user ink
+    ctx.drawImage(offPaint, 0,0, offPaint.width, offPaint.height, 0,0, cssW, cssH);
+  }
+
+  function getPos(evt){
+    const r = cvs.getBoundingClientRect();
+    return { x: (evt.clientX - r.left), y: (evt.clientY - r.top) };
+  }
+
+  function strokeLine(a,b){
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const ax = a.x * dpr, ay = a.y * dpr;
+    const bx = b.x * dpr, by = b.y * dpr;
+
+    // pencil thickness (no colors)
+    const lineW = Math.max(8, Math.round(Math.min(cvs.width, cvs.height) * 0.020));
+
+    pctx.save();
+    pctx.lineCap = "round";
+    pctx.lineJoin = "round";
+    pctx.strokeStyle = "#111827";
+    pctx.lineWidth = lineW;
+    pctx.beginPath();
+    pctx.moveTo(ax, ay);
+    pctx.lineTo(bx, by);
+    pctx.stroke();
+    pctx.restore();
+  }
+
+  function computeInk(){
+    const w = offPaint.width, h = offPaint.height;
+    if (!w || !h) return 0;
+
+    const data = pctx.getImageData(0,0,w,h).data;
+    let ink = 0;
+    const total = w * h;
+
+    for (let i=3; i<data.length; i+=4){
+      if (data[i] > 10) ink++;
+    }
+
+    const pct = total ? (ink / total) : 0;
+    $("#inkPct").textContent = `${(pct*100).toFixed(2)}%`;
+    perQuestion.inkPercent = pct;
+    return pct;
+  }
+
+  function startDraw(e){ if (!ready) return; drawing = true; last = getPos(e); }
+  function moveDraw(e){
+    if (!drawing || !ready) return;
+    const pos = getPos(e);
+    strokeLine(last, pos);
+    last = pos;
+    redraw();
+  }
+  function endDraw(){
+    if (!drawing) return;
+    drawing = false;
+    last = null;
+    computeInk();
+  }
+  function preventTouchScroll(e){ e.preventDefault(); }
+
+  cvs.addEventListener("pointerdown", (e) => { cvs.setPointerCapture(e.pointerId); startDraw(e); }, { passive:false });
+  cvs.addEventListener("pointermove", (e) => { moveDraw(e); }, { passive:false });
+  cvs.addEventListener("pointerup", endDraw, { passive:true });
+  cvs.addEventListener("pointercancel", endDraw, { passive:true });
+  cvs.addEventListener("touchstart", preventTouchScroll, { passive:false });
+  cvs.addEventListener("touchmove", preventTouchScroll, { passive:false });
+
+  $("#traceClear").onclick = () => {
+    pctx.clearRect(0,0,offPaint.width, offPaint.height);
+    redraw();
+    $("#inkPct").textContent = "0%";
+    perQuestion.inkPercent = 0;
+  };
+
+  let rt = null;
+  const onResize = () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      // preserve ink by scaling old paint
+      const old = document.createElement("canvas");
+      old.width = offPaint.width || 1;
+      old.height = offPaint.height || 1;
+      old.getContext("2d").drawImage(offPaint, 0, 0);
+
+      setCanvasSize();
+
+      // redraw old ink into new canvas size
+      pctx.clearRect(0,0,offPaint.width, offPaint.height);
+      if (old.width > 1 && old.height > 1){
+        pctx.drawImage(old, 0,0, old.width, old.height, 0,0, offPaint.width, offPaint.height);
+      }
+      redraw();
+      computeInk();
+    }, 120);
+  };
+  window.addEventListener("resize", onResize, { passive:true });
+
+  $("#tryAgainBtn").onclick = () => {
+    window.removeEventListener("resize", onResize);
+    resetAndRerender();
+  };
+
+  $("#validateBtn").onclick = () => {
+    perQuestion.validated = true;
+    const pct = Number(perQuestion.inkPercent ?? 0);
+    const ok = pct >= minInk;
+    perQuestion.lastOk = ok;
+    setFeedback(ok, ok ? "🎉 ممتاز! كتابة كافية" : "💪 اكتب أكثر فوق الخط المنقّط");
+    if (ok){
+      window.removeEventListener("resize", onResize);
+      setTimeout(goNext, 450);
+    }
+  };
+
+  guideImg.onload = () => {
+    setCanvasSize();
+    redraw();
+  };
+  guideImg.onerror = () => {
+    showToast("خطأ","تعذر إنشاء دليل التتبع (SVG)");
+    setCanvasSize();
+  };
+}
+
+function renderMatch(entry){
+  /* unchanged from your code (kept) */
+  const q = entry.qObj;
+  const left  = Array.isArray(q.left) ? q.left : [];
+  const right = Array.isArray(q.right) ? q.right : [];
+
+  perQuestion.leftPick ??= null;
+  perQuestion.pairs ??= {};
+  perQuestion.validated ??= false;
+  perQuestion.lastOk ??= null;
+
+  const pairCount = Object.keys(perQuestion.pairs).length;
+
+  setTopBar({
+    promptText: q?.prompt?.text || "طابق",
+    hintText: hintForType("match"),
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${Math.min(flowIndex+1, flow.length)}/${flow.length}`,
+    typeText: `🧩 طابق (${pairCount}/${left.length})`,
+    audioUrl: q?.prompt?.audioUrl || ""
+  });
+
+  $("#stageBody").innerHTML = `
+    <div class="twoCols">
+      <div class="col">
+        <div class="colTitle">⬅️ اليسار <small>اختر عنصرًا</small></div>
+        <div class="list" id="leftCol">
+          ${left.map(l => {
+            const hideText = shouldHideLabelText(l) ? "hideText" : "";
+            return `
+              <button class="cardBtn" type="button"
+                data-left="${esc(l.id)}"
+                data-selected="${perQuestion.leftPick === l.id ? "1":"0"}">
+                <div class="cardLeft">
+                  <img class="cardImg" src="${esc(visualSrc(l))}" alt=""/>
+                  <div class="cardText ${hideText}">${esc(pickAnyText(l))}</div>
+                </div>
+                <span class="pill">①</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="colTitle">➡️ اليمين <small>اختر للتطابق</small></div>
+        <div class="list" id="rightCol">
+          ${right.map(r => {
+            const hideText = shouldHideLabelText(r) ? "hideText" : "";
+            return `
+              <button class="cardBtn" type="button" data-right="${esc(r.id)}">
+                <div class="cardLeft">
+                  <img class="cardImg" src="${esc(visualSrc(r))}" alt=""/>
+                  <div class="cardText ${hideText}">${esc(pickAnyText(r))}</div>
+                </div>
+                <span class="pill">②</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="pillRow" style="justify-content:flex-start;">
+          <button class="miniBtn" id="clearPairs" type="button">🧽 مسح</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  $("#clearPairs").onclick = () => {
+    perQuestion.leftPick = null;
+    perQuestion.pairs = {};
+    renderMatch(entry);
+  };
+
+  $("#leftCol").querySelectorAll("[data-left]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (perQuestion.validated && perQuestion.lastOk) return;
+      perQuestion.leftPick = btn.getAttribute("data-left");
+      renderMatch(entry);
+    });
+  });
+
+  $("#rightCol").querySelectorAll("[data-right]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (perQuestion.validated && perQuestion.lastOk) return;
+
+      const rid = btn.getAttribute("data-right");
+      const lid = perQuestion.leftPick;
+      if (!lid) return showToast("تنبيه", "اختر عنصرًا من اليسار أولًا");
+
+      perQuestion.pairs[lid] = rid;
+      perQuestion.leftPick = null;
+      renderMatch(entry);
+    });
+  });
+
+  $("#tryAgainBtn").onclick = resetAndRerender;
+
+  $("#validateBtn").onclick = () => {
+    perQuestion.validated = true;
+
+    const expected = Array.isArray(q.pairs) ? q.pairs : [];
+    const got = perQuestion.pairs || {};
+
+    let ok = true;
+    if (expected.length !== Object.keys(got).length) ok = false;
+    for (const p of expected){
+      if (String(got[p.leftId]) !== String(p.rightId)) { ok = false; break; }
+    }
+
+    perQuestion.lastOk = ok;
+    setFeedback(ok, ok ? "🎉 تطابق صحيح!" : "💪 بعض التطابقات غير صحيحة");
+    if (ok) setTimeout(goNext, 450);
+  };
+}
+
+function renderDragDrop(entry){
+  /* unchanged from your code (kept) */
+  const q = entry.qObj;
+  const draggable = Array.isArray(q.draggable) ? q.draggable : [];
+  const targets = Array.isArray(q.targets) ? q.targets : [];
+  const expectedMap = Array.isArray(q.map) ? q.map : [];
+
+  perQuestion.selDragId ??= null;
+  perQuestion.targetToDrag ??= perQuestion.targetToDrag || {};
+  perQuestion.dragToTarget ??= perQuestion.dragToTarget || {};
+  perQuestion.validated ??= false;
+  perQuestion.lastOk ??= null;
+
+  const placedCount = Object.keys(perQuestion.dragToTarget).length;
+
+  setTopBar({
+    promptText: q?.prompt?.text || "سحب وإفلات",
+    hintText: hintForType("drag_drop"),
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${Math.min(flowIndex+1, flow.length)}/${flow.length}`,
+    typeText: `🧲 سحب/وضع (${placedCount}/${draggable.length})`,
+    audioUrl: q?.prompt?.audioUrl || ""
+  });
+
+  const dragListHtml = draggable.map(d => {
+    const text = pickAnyText(d) || d.id;
+    const selected = String(perQuestion.selDragId) === String(d.id);
+    const used = perQuestion.dragToTarget[d.id] ? "1" : "0";
+    return `
+      <button class="cardBtn dragItem" type="button"
+        ${isSmallTouch() ? "" : `draggable="true"`}
+        data-dragid="${esc(d.id)}"
+        data-selected="${selected ? "1":"0"}"
+        style="${used==="1" ? "opacity:.72;" : ""}">
+        <div class="cardLeft">
+          <img class="cardImg" src="${esc(visualSrc(d))}" alt=""/>
+          <div class="cardText">${esc(text)}</div>
+        </div>
+        <span class="pill">${used==="1" ? "✅" : "⬇️"}</span>
+      </button>
+    `;
+  }).join("");
+
+  const targetsHtml = targets.map(t => {
+    const fillDragId = perQuestion.targetToDrag[t.id] || "";
+    const fillObj = draggable.find(x => String(x.id) === String(fillDragId));
+    const fillText = fillObj ? (pickAnyText(fillObj) || fillObj.id) : "—";
+    return `
+      <div class="dropZone" data-dropid="${esc(t.id)}">
+        <div class="zoneLeft">
+          <img class="zoneImg" src="${esc(visualSrc(t))}" alt=""/>
+          <div class="zoneLabel">${esc(pickAnyText(t) || t.id)}</div>
+        </div>
+        <div class="zoneFill" title="${esc(fillText)}">${esc(fillText)}</div>
+      </div>
+    `;
+  }).join("");
+
+  $("#stageBody").innerHTML = `
+    <div class="twoCols">
+      <div class="col">
+        <div class="colTitle">🧲 الكلمات <small>${isSmallTouch() ? "اضغط للاختيار" : "اسحب"}</small></div>
+        <div class="list" id="dragList">${dragListHtml}</div>
+        <div class="pillRow" style="gap:8px;">
+          <button class="miniBtn" id="clearDrag" type="button">🧽 مسح</button>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="colTitle">🎯 الأهداف <small>${isSmallTouch() ? "اضغط للتثبيت" : "أسقط هنا"}</small></div>
+        <div class="list" id="dropList">${targetsHtml}</div>
+      </div>
+    </div>
+  `;
+
+  $("#clearDrag").onclick = () => {
+    perQuestion.selDragId = null;
+    perQuestion.targetToDrag = {};
+    perQuestion.dragToTarget = {};
+    renderDragDrop(entry);
+  };
+
+  $("#dragList").querySelectorAll("[data-dragid]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!isSmallTouch()) return;
+      if (perQuestion.validated && perQuestion.lastOk) return;
+      const id = btn.getAttribute("data-dragid");
+      perQuestion.selDragId = (perQuestion.selDragId === id) ? null : id;
+      renderDragDrop(entry);
+    });
+  });
+
+  $("#dropList").querySelectorAll("[data-dropid]").forEach(zone => {
+    zone.addEventListener("click", () => {
+      if (!isSmallTouch()) return;
+      if (perQuestion.validated && perQuestion.lastOk) return;
+
+      const targetId = zone.getAttribute("data-dropid");
+      const dragId = perQuestion.selDragId;
+      if (!dragId) return showToast("تنبيه", "اختر كلمة أولًا");
+
+      const prevTarget = perQuestion.dragToTarget[dragId];
+      if (prevTarget) {
+        delete perQuestion.targetToDrag[prevTarget];
+        delete perQuestion.dragToTarget[dragId];
+      }
+
+      const prevDrag = perQuestion.targetToDrag[targetId];
+      if (prevDrag) {
+        delete perQuestion.dragToTarget[prevDrag];
+        delete perQuestion.targetToDrag[targetId];
+      }
+
+      perQuestion.targetToDrag[targetId] = dragId;
+      perQuestion.dragToTarget[dragId] = targetId;
+      perQuestion.selDragId = null;
+      renderDragDrop(entry);
+    });
+  });
+
+  if (!isSmallTouch()){
+    const body = $("#stageBody");
+    if (body._onDropDragDrop) body.removeEventListener("drop", body._onDropDragDrop);
+
+    body._onDropDragDrop = (e) => {
+      const zone = e.target.closest?.("[data-dropid]");
+      if (!zone) return;
+      e.preventDefault();
+
+      const dropId = zone.getAttribute("data-dropid") || "";
+      const dragId = e.dataTransfer?.getData("text/plain") || CURRENT_DRAG_ID || "";
+      if (!dragId || !dropId) return;
+      if (perQuestion.validated && perQuestion.lastOk) return;
+
+      const prevTarget = perQuestion.dragToTarget[dragId];
+      if (prevTarget) {
+        delete perQuestion.targetToDrag[prevTarget];
+        delete perQuestion.dragToTarget[dragId];
+      }
+
+      const prevDrag = perQuestion.targetToDrag[dropId];
+      if (prevDrag) {
+        delete perQuestion.dragToTarget[prevDrag];
+        delete perQuestion.targetToDrag[dropId];
+      }
+
+      perQuestion.targetToDrag[dropId] = dragId;
+      perQuestion.dragToTarget[dragId] = dropId;
+      renderDragDrop(entry);
+    };
+
+    body.addEventListener("drop", body._onDropDragDrop);
+  }
+
+  $("#tryAgainBtn").onclick = resetAndRerender;
+
+  $("#validateBtn").onclick = () => {
+    perQuestion.validated = true;
+
+    const exp = {};
+    for (const m of expectedMap){
+      exp[String(m.targetId)] = String(m.dragId);
+    }
+
+    const got = perQuestion.targetToDrag || {};
+    let ok = true;
+    for (const [tId, dId] of Object.entries(exp)){
+      if (String(got[tId] || "") !== String(dId)) { ok = false; break; }
+    }
+
+    perQuestion.lastOk = ok;
+    setFeedback(ok, ok ? "🎉 ممتاز! صحيح" : "💪 هناك عناصر في مكان غير صحيح");
+    if (ok) setTimeout(goNext, 450);
+  };
+}
+
+function renderOrdering(entry){
+  /* unchanged from your code (kept) */
+  const q = entry.qObj;
+  const tiles = Array.isArray(q.tiles) ? q.tiles : [];
+  const answerIds = Array.isArray(q?.answer?.orderedIds) ? q.answer.orderedIds.map(String) : [];
+
+  perQuestion.order ??= tiles.map(t => String(t.id));
+  perQuestion.validated ??= false;
+  perQuestion.lastOk ??= null;
+
+  setTopBar({
+    promptText: q?.prompt?.text || "ترتيب",
+    hintText: hintForType("ordering"),
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${Math.min(flowIndex+1, flow.length)}/${flow.length}`,
+    typeText: "🔢 ترتيب",
+    audioUrl: q?.prompt?.audioUrl || ""
+  });
+
+  const byId = new Map(tiles.map(t => [String(t.id), t]));
+  const listHtml = perQuestion.order.map((id, idx) => {
+    const t = byId.get(String(id)) || {id, text:id};
+    const hideText = shouldHideLabelText(t) ? "hideText" : "";
+    return `
+      <div class="dropZone" data-dropid="pos_${idx}" style="border-style:solid;">
+        <div class="orderRow" style="width:100%;">
+          <div class="orderIdx">${idx+1}</div>
+
+          <button class="cardBtn dragItem" type="button"
+            ${isSmallTouch() ? "" : `draggable="true"`}
+            data-dragid="${esc(id)}"
+            style="flex:1;min-height:88px;">
+            <div class="cardLeft">
+              <img class="cardImg" src="${esc(visualSrc(t))}" alt=""/>
+              <div class="cardText ${hideText}">${esc(pickAnyText(t) || id)}</div>
+            </div>
+            <span class="pill">${!isSmallTouch() ? "↕️" : "🔁"}</span>
+          </button>
+
+          <div class="orderTools" style="${isSmallTouch() ? "" : "display:none;"}">
+            <button class="iconBtn" data-up="${esc(idx)}" ${idx===0 ? "disabled":""}>⬆️</button>
+            <button class="iconBtn" data-down="${esc(idx)}" ${idx===perQuestion.order.length-1 ? "disabled":""}>⬇️</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  $("#stageBody").innerHTML = `
+    <div class="col" style="padding:12px;">
+      <div class="colTitle">🔢 رتّب العناصر <small>${isSmallTouch() ? "بالأزرار" : "بالسحب"}</small></div>
+      <div class="list" id="orderList">${listHtml}</div>
+      <div class="pillRow" style="gap:8px;">
+        <button class="miniBtn" id="orderReset" type="button">🔄 إعادة</button>
+      </div>
+    </div>
+  `;
+
+  $("#orderReset").onclick = () => {
+    perQuestion.order = tiles.map(t => String(t.id));
+    renderOrdering(entry);
+  };
+
+  if (isSmallTouch()){
+    $("#orderList").querySelectorAll("[data-up]").forEach(b => {
+      b.addEventListener("click", () => {
+        if (perQuestion.validated && perQuestion.lastOk) return;
+        const idx = Number(b.getAttribute("data-up"));
+        if (idx <= 0) return;
+        const arr = perQuestion.order.slice();
+        [arr[idx-1], arr[idx]] = [arr[idx], arr[idx-1]];
+        perQuestion.order = arr;
+        renderOrdering(entry);
+      });
+    });
+    $("#orderList").querySelectorAll("[data-down]").forEach(b => {
+      b.addEventListener("click", () => {
+        if (perQuestion.validated && perQuestion.lastOk) return;
+        const idx = Number(b.getAttribute("data-down"));
+        if (idx >= perQuestion.order.length - 1) return;
+        const arr = perQuestion.order.slice();
+        [arr[idx+1], arr[idx]] = [arr[idx], arr[idx+1]];
+        perQuestion.order = arr;
+        renderOrdering(entry);
+      });
+    });
+  } else {
+    const body = $("#stageBody");
+    if (body._onDropOrdering) body.removeEventListener("drop", body._onDropOrdering);
+
+    body._onDropOrdering = (e) => {
+      const zone = e.target.closest?.("[data-dropid]");
+      if (!zone) return;
+      const dropId = zone.getAttribute("data-dropid") || "";
+      if (!dropId.startsWith("pos_")) return;
+
+      e.preventDefault();
+      const toIdx = Number(dropId.replace("pos_",""));
+      const dragId = e.dataTransfer?.getData("text/plain") || CURRENT_DRAG_ID || "";
+      const fromIdx = perQuestion.order.findIndex(x => String(x) === String(dragId));
+      if (fromIdx < 0 || toIdx < 0) return;
+      if (perQuestion.validated && perQuestion.lastOk) return;
+
+      const arr = perQuestion.order.slice();
+      const [moved] = arr.splice(fromIdx, 1);
+      arr.splice(toIdx, 0, moved);
+      perQuestion.order = arr;
+      renderOrdering(entry);
+    };
+
+    body.addEventListener("drop", body._onDropOrdering);
+  }
+
+  $("#tryAgainBtn").onclick = resetAndRerender;
+
+  $("#validateBtn").onclick = () => {
+    perQuestion.validated = true;
+    const got = (perQuestion.order || []).map(String);
+    const ok = got.length === answerIds.length && got.every((x,i) => String(x) === String(answerIds[i]));
+    perQuestion.lastOk = ok;
+    setFeedback(ok, ok ? "🎉 ترتيب صحيح!" : "💪 الترتيب غير صحيح");
+    if (ok) setTimeout(goNext, 450);
+  };
+}
+
+function renderClassification(entry){
+  /* unchanged from your code (kept) */
+  const q = entry.qObj;
+  const cats = Array.isArray(q.categories) ? q.categories : [];
+  const items = Array.isArray(q.items) ? q.items : [];
+  const expected = Array.isArray(q?.answer?.map) ? q.answer.map : [];
+
+  perQuestion.selItemId ??= null;
+  perQuestion.itemToCat ??= perQuestion.itemToCat || {};
+  perQuestion.validated ??= false;
+  perQuestion.lastOk ??= null;
+
+  const placed = Object.keys(perQuestion.itemToCat).length;
+
+  setTopBar({
+    promptText: q?.prompt?.text || "تصنيف",
+    hintText: hintForType("classification"),
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${Math.min(flowIndex+1, flow.length)}/${flow.length}`,
+    typeText: `📦 تصنيف (${placed}/${items.length})`,
+    audioUrl: q?.prompt?.audioUrl || ""
+  });
+
+  const unplaced = items.filter(it => !perQuestion.itemToCat[it.id]);
+
+  const unplacedHtml = unplaced.map(it => {
+    const hideText = shouldHideLabelText(it) ? "hideText" : "";
+    const selected = String(perQuestion.selItemId) === String(it.id);
+    return `
+      <button class="cardBtn dragItem" type="button"
+        ${isSmallTouch() ? "" : `draggable="true"`}
+        data-dragid="${esc(it.id)}"
+        data-selected="${selected ? "1":"0"}">
+        <div class="cardLeft">
+          <img class="cardImg" src="${esc(visualSrc(it))}" alt=""/>
+          <div class="cardText ${hideText}">${esc(pickAnyText(it) || it.id)}</div>
+        </div>
+        <span class="pill">📦</span>
+      </button>
+    `;
+  }).join("");
+
+  const colsHtml = cats.map(cat => {
+    const inCat = items
+      .filter(it => String(perQuestion.itemToCat[it.id] || "") === String(cat.id))
+      .map(it => `
+        <div class="dropZone" style="border-style:solid;background:rgba(255,255,255,.98);">
+          <div class="zoneLeft">
+            <img class="zoneImg" src="${esc(visualSrc(it))}" alt=""/>
+            <div class="zoneLabel">${esc(pickAnyText(it) || it.id)}</div>
+          </div>
+          <button class="miniBtn" type="button" data-remove="${esc(it.id)}">✖️ إزالة</button>
+        </div>
+      `).join("");
+
+    return `
+      <div class="col">
+        <div class="colTitle">${esc(pickAnyText(cat) || cat.id)} <small>${isSmallTouch() ? "اضغط للتثبيت" : "أسقط هنا"}</small></div>
+        <div class="list dropZone" data-dropid="${esc(cat.id)}" id="cat_${esc(cat.id)}" style="min-height:160px;">
+          ${inCat || `<div style="color:rgba(15,23,42,.55);font-weight:900;">لا يوجد عناصر بعد</div>`}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  $("#stageBody").innerHTML = `
+    <div class="twoCols">
+      <div class="col">
+        <div class="colTitle">📌 العناصر <small>${isSmallTouch() ? "اختر عنصرًا" : "اسحب"}</small></div>
+        <div class="list" id="unplacedList">
+          ${unplacedHtml || `<div style="color:rgba(15,23,42,.55);font-weight:900;">تم وضع كل العناصر ✅</div>`}
+        </div>
+        <div class="pillRow" style="gap:8px;">
+          <button class="miniBtn" id="clearClassify" type="button">🧽 مسح</button>
+        </div>
+      </div>
+
+      <div class="col" style="padding:0;background:transparent;border:0;box-shadow:none;">
+        <div class="twoCols" style="grid-template-columns: repeat(${cats.length>=2 ? 2 : 1}, minmax(0,1fr)); overflow:visible;">
+          ${colsHtml}
+        </div>
+      </div>
+    </div>
+  `;
+
+  $("#clearClassify").onclick = () => {
+    perQuestion.selItemId = null;
+    perQuestion.itemToCat = {};
+    renderClassification(entry);
+  };
+
+  $("#stageBody").querySelectorAll("[data-remove]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (perQuestion.validated && perQuestion.lastOk) return;
+      const itemId = btn.getAttribute("data-remove");
+      delete perQuestion.itemToCat[itemId];
+      renderClassification(entry);
+    });
+  });
+
+  $("#unplacedList").querySelectorAll("[data-dragid]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!isSmallTouch()) return;
+      if (perQuestion.validated && perQuestion.lastOk) return;
+      const itemId = btn.getAttribute("data-dragid");
+      perQuestion.selItemId = (perQuestion.selItemId === itemId) ? null : itemId;
+      renderClassification(entry);
+    });
+  });
+
+  cats.forEach(cat => {
+    const el = $(`#cat_${CSS.escape(cat.id)}`);
+    if (!el) return;
+    el.addEventListener("click", () => {
+      if (!isSmallTouch()) return;
+      if (perQuestion.validated && perQuestion.lastOk) return;
+      const itemId = perQuestion.selItemId;
+      if (!itemId) return showToast("تنبيه","اختر عنصرًا أولًا");
+      perQuestion.itemToCat[itemId] = cat.id;
+      perQuestion.selItemId = null;
+      renderClassification(entry);
+    });
+  });
+
+  if (!isSmallTouch()){
+    const body = $("#stageBody");
+    if (body._onDropClassify) body.removeEventListener("drop", body._onDropClassify);
+
+    body._onDropClassify = (e) => {
+      const zone = e.target.closest?.("[data-dropid]");
+      if (!zone) return;
+
+      const dropId = zone.getAttribute("data-dropid") || "";
+      if (!cats.find(c => String(c.id) === String(dropId))) return;
+
+      e.preventDefault();
+      zone.dataset.active = "0";
+
+      const dragId = e.dataTransfer?.getData("text/plain") || CURRENT_DRAG_ID || "";
+      if (!dragId) return;
+      if (perQuestion.validated && perQuestion.lastOk) return;
+
+      perQuestion.itemToCat[dragId] = dropId;
+      renderClassification(entry);
+    };
+
+    body.addEventListener("drop", body._onDropClassify);
+  }
+
+  $("#tryAgainBtn").onclick = resetAndRerender;
+
+  $("#validateBtn").onclick = () => {
+    perQuestion.validated = true;
+
+    const exp = listToMap(expected, "itemId", "categoryId");
+    const got = perQuestion.itemToCat || {};
+
+    let ok = true;
+    for (const [itId, catId] of Object.entries(exp)){
+      if (String(got[itId] || "") !== String(catId)) { ok = false; break; }
+    }
+
+    perQuestion.lastOk = ok;
+    setFeedback(ok, ok ? "🎉 تصنيف صحيح!" : "💪 بعض العناصر في فئة غير صحيحة");
+    if (ok) setTimeout(goNext, 450);
+  };
+}
+
+function renderUnsupported(entry){
+  const q = entry.qObj;
+  setTopBar({
+    promptText: q?.prompt?.text || "سؤال",
+    hintText: "⚠️ هذا النوع غير مدعوم",
+    lessonTitle: LESSON?.title || "—",
+    progressText: `${Math.min(flowIndex+1, flow.length)}/${flow.length}`,
+    typeText: `⚠️ ${q.type}`,
+    audioUrl: q?.prompt?.audioUrl || ""
+  });
+
+  $("#stageBody").innerHTML = `
+    <div style="
+      background: rgba(255,255,255,.98);
+      border: 1px solid rgba(15,23,42,.10);
+      border-radius: 24px;
+      box-shadow: 0 12px 22px rgba(15,23,42,.08);
+      padding: 16px;
+      display:grid;
+      gap: 10px;
+      align-content:start;
+    ">
+      <div style="font-weight:1000;font-size:var(--fs-2);">⚠️ غير مدعوم</div>
+      <div style="color: rgba(15,23,42,.65); font-weight:900; line-height:1.7;">
+        نوع السؤال: <b>${esc(q.type)}</b> غير مفعّل.
+      </div>
+      <button class="btnTop primary" id="skipBtn" type="button">تخطي ➡️</button>
+    </div>
+  `;
+  $("#skipBtn").onclick = goNext;
+
+  $("#tryAgainBtn").onclick = resetAndRerender;
+  $("#validateBtn").onclick = () => showToast("تنبيه","لا يوجد تحقق لهذا النوع");
+}
+
+const renderers = {
+  "multiple_choice": renderMultipleChoice,
+  "listen_choose": renderMultipleChoice,
+  "match": renderMatch,
+  "drag_drop": renderDragDrop,
+  "ordering": renderOrdering,
+  "classification": renderClassification,
+  "coloring": renderColoring,
+  "build_construct": renderBuildConstruct,
+  "trace_write": renderTraceWrite
+};
+
+/* =========================================================
+  RENDER CURRENT
+========================================================= */
+function renderCurrent(){
+  if (!flow.length){
+    setTopBar({
+      promptText: "لا توجد أسئلة",
+      hintText: "تحقق من interactive.questionBank",
+      lessonTitle: LESSON?.title || "—",
+      progressText: "0/0",
+      typeText: "—",
+      audioUrl: ""
+    });
+    $("#stageBody").innerHTML = `
+      <div style="background:rgba(255,255,255,.98);border:1px solid rgba(15,23,42,.10);
+        border-radius:24px;box-shadow:0 12px 22px rgba(15,23,42,.08);padding:16px;">
+        لا توجد أسئلة لهذا الدرس.
+      </div>
+    `;
+    return;
+  }
+
+  const entry = flow[flowIndex];
+  const q = entry.qObj;
+
+  const fn = renderers[q.type] || renderUnsupported;
+  fn(entry);
+}
+
+/* =========================================================
+  LOAD DATA
+========================================================= */
+async function loadAndStart(){
+  try{
+    const res = await fetch(DATA_FILE, { cache: "no-store" });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    DATA = await res.json();
+
+    LEVEL = findLevel(DATA, levelId);
+    if(!LEVEL) throw new Error(`لا يوجد levelId=${levelId}`);
+
+    SECTION = findSection(LEVEL, sectionId);
+    if(!SECTION) throw new Error(`لا يوجد section=${sectionId}`);
+
+    LESSON = findLesson(SECTION, lessonId);
+    if(!LESSON) throw new Error(`لا يوجد lesson=${lessonId}`);
+
+    flow = buildFlow(LESSON);
+    flowIndex = 0;
+    perQuestion = {};
+
+    renderCurrent();
+  }catch(e){
+    showToast("خطأ", e?.message || "تعذر تحميل البيانات");
+    setTopBar({
+      promptText: "تعذر التحميل",
+      hintText: "تأكد من sections-lessens.json والمسار",
+      lessonTitle: "—",
+      progressText: "—",
+      typeText: "⚠️",
+      audioUrl: ""
+    });
+    $("#stageBody").innerHTML = `
+      <div style="background:rgba(255,255,255,.98);border:1px solid rgba(15,23,42,.10);
+        border-radius:24px;box-shadow:0 12px 22px rgba(15,23,42,.08);padding:16px;display:grid;gap:10px;">
+        <div style="font-weight:1000;">تفاصيل الخطأ</div>
+        <div style="color:rgba(15,23,42,.65);font-weight:900;line-height:1.7;">${esc(e?.message || "")}</div>
+        <button class="btnTop primary" id="retryLoad" type="button">🔄 حاول مرة أخرى</button>
+      </div>
+    `;
+    $("#retryLoad").onclick = loadAndStart;
+  }
+}
+
+/* =========================================================
+  BUTTONS
+========================================================= */
+$("#backBtn").addEventListener("click", () => history.back());
+$("#reloadBtn").addEventListener("click", () => loadAndStart());
+
+loadAndStart();
+</script>
+</body>
+</html>
